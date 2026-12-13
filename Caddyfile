@@ -1,0 +1,75 @@
+# Sample Caddyfile for the modules in xcaddy-modules.json.
+# Replace example.com and example.net with your domains, and set the
+# environment variables referenced below before running Caddy.
+
+{
+	# CrowdSec bouncer: connects to the CrowdSec Local API (LAPI).
+	crowdsec {
+		api_url {env.CROWDSEC_API_URL}
+		api_key {env.CROWDSEC_API_KEY}
+		appsec_url {env.CROWDSEC_APPSEC_URL}
+		ticker_interval 15s
+	}
+
+	# caddy-l4: raw TCP proxy with CrowdSec blocking at the connection level.
+	layer4 {
+		:2222 {
+			@crowdsec crowdsec
+			route @crowdsec {
+				proxy {
+					upstream ssh.internal.example.com:22
+				}
+			}
+		}
+	}
+}
+
+# Main site: Cloudflare DNS challenge, GeoIP filter, rate limit,
+# CrowdSec + AppSec, and access logs in Apache common format.
+example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
+	log {
+		output file /var/log/caddy/example.com.access.log
+		format transform "{common_log}"
+	}
+
+	# GeoIP allow-list (MaxMind GeoLite2 Country database).
+	@geo_allowed {
+		maxmind_geolocation {
+			db_path "/etc/caddy/geoip/GeoLite2-Country.mmdb"
+			allow_countries US CA GB IN
+		}
+	}
+
+	handle @geo_allowed {
+		route {
+			rate_limit {
+				zone per_ip {
+					key    {http.request.remote.host}
+					window 1m
+					events 120
+				}
+			}
+
+			# CrowdSec decisions (IP bans, captchas) and the AppSec WAF.
+			crowdsec
+			appsec
+
+			reverse_proxy app.internal.example.com:8080
+		}
+	}
+
+	respond "Forbidden" 403
+}
+
+# Second site: GoDaddy DNS challenge for a wildcard certificate.
+*.example.net {
+	tls {
+		dns godaddy {env.GODADDY_API_TOKEN}
+	}
+
+	respond "Hello from a GoDaddy DNS-challenge site"
+}
