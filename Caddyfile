@@ -47,6 +47,17 @@ example.com {
 	handle @geo_allowed {
 		route {
 			rate_limit {
+				# Stricter limit for login attempts: 5 per client IP every minute.
+				zone login {
+					match {
+						path /login*
+					}
+					key    {http.request.remote.host}
+					window 1m
+					events 5
+				}
+
+				# General limit for all other paths: 120 per client IP every minute.
 				zone per_ip {
 					key    {http.request.remote.host}
 					window 1m
