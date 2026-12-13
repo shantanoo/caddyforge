@@ -2,6 +2,7 @@
   "caddy": "v2.11.9",
   "modules": [
     { "module": "github.com/caddy-dns/cloudflare", "version": "v0.2.4" },
-    { "module": "github.com/mholt/caddy-ratelimit", "version": "v0.1.0" }
+    { "module": "github.com/mholt/caddy-ratelimit", "version": "v0.1.0" },
+    { "module": "github.com/mholt/caddy-l4", "version": "v0.1.3" }
   ]
 }
