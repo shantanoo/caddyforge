@@ -12,6 +12,13 @@ export GOTMPDIR := $(BUILD_TMP)
 $(shell mkdir -p $(BUILD_TMP))
 endif
 
+# Optional: put the Go build cache somewhere else, e.g.
+#   make BUILD_CACHE=/path/to/gocache build-all
+ifneq ($(BUILD_CACHE),)
+export GOCACHE := $(BUILD_CACHE)
+$(shell mkdir -p $(BUILD_CACHE))
+endif
+
 CADDY_VERSION := $(shell jq -r .caddy $(MANIFEST))
 MODULE_FLAGS  := $(shell jq -r '.modules[] | "--with \(.module)@\(.version)"' $(MANIFEST))
 
