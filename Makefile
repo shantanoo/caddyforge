@@ -45,10 +45,18 @@ cross: check-tools
 build-%: check-tools
 	$(MAKE) --no-print-directory cross PLATFORM=$*
 
-# Build every supported platform into $(DIST)/
+# Build every platform in the matrix that the installed Go toolchain supports.
+# Platforms missing from `go tool dist list` are skipped, not failed.
 build-all: check-tools
-	@for p in $(PLATFORMS); do \
-		$(MAKE) --no-print-directory cross PLATFORM=$$p || exit 1; \
+	@dist_list=$$(go tool dist list); \
+	for p in $(PLATFORMS); do \
+		os=$${p%%-*}; arch=$${p#*-}; goarch=$$arch; \
+		if [ "$$arch" = arm7 ]; then goarch=arm; fi; \
+		if echo "$$dist_list" | grep -qx "$$os/$$goarch"; then \
+			$(MAKE) --no-print-directory cross PLATFORM=$$p || exit 1; \
+		else \
+			echo "skipping $$p: $$os/$$goarch not in go tool dist list"; \
+		fi; \
 	done
 
 clean:
