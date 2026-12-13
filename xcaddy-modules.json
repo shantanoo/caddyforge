@@ -6,6 +6,7 @@
     { "module": "github.com/mholt/caddy-l4", "version": "v0.1.3" },
     { "module": "github.com/porech/caddy-maxmind-geolocation", "version": "v1.0.3" },
     { "module": "github.com/hslatman/caddy-crowdsec-bouncer/http", "version": "v0.15.1" },
-    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/appsec", "version": "v0.15.1" }
+    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/appsec", "version": "v0.15.1" },
+    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/layer4", "version": "v0.15.1" }
   ]
 }
