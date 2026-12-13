@@ -29,7 +29,7 @@ ARCHES        := amd64 arm64 arm7
 PLATFORMS     := $(foreach os,$(OSES),$(foreach arch,$(ARCHES),$(os)-$(arch))) \
                  darwin-amd64 darwin-arm64
 
-.PHONY: check-tools build validate modules clean build-all cross
+.PHONY: check-tools build validate modules clean build-all cross release
 
 check-tools:
 	@command -v xcaddy >/dev/null || { echo "xcaddy not found: go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest"; exit 1; }
@@ -67,6 +67,31 @@ build-%: check-tools
 # Build every platform in the matrix. Each platform is its own target, so
 # `make -j<n> build-all` builds them in parallel.
 build-all: check-tools $(addprefix build-,$(PLATFORMS))
+
+# Release tag defaults to the Caddy version from the manifest, e.g. v2.11.9.
+RELEASE_TAG ?= $(CADDY_VERSION)
+# Only the binaries that were actually built (skipped platforms are absent).
+# Recursive on purpose: wildcard must run after build-all, not at parse time.
+RELEASE_ASSETS = $(foreach p,$(PLATFORMS),$(wildcard $(DIST)/caddy-$(p) $(DIST)/caddy-$(p).exe))
+
+# Build all platforms, then publish them as a GitHub release using gh.
+# Creates the release if it doesn't exist; otherwise replaces the assets.
+release: check-tools build-all
+	@command -v gh >/dev/null || { echo "gh not found: https://cli.github.com"; exit 1; }
+	@test -n "$(RELEASE_ASSETS)" || { echo "no binaries in $(DIST)/"; exit 1; }
+	@mkdir -p $(DIST)
+	@jq -r '"Caddy \(.caddy)\n\nCustom modules:\n" + ([.modules[] | "- \(.module)@\(.version)"] | join("\n")) + "\n"' $(MANIFEST) > $(DIST)/RELEASE_NOTES.md
+	@if gh release view "$(RELEASE_TAG)" >/dev/null 2>&1; then \
+		echo "release $(RELEASE_TAG) exists: replacing assets and notes"; \
+		gh release upload "$(RELEASE_TAG)" $(RELEASE_ASSETS) --clobber; \
+		gh release edit "$(RELEASE_TAG)" --notes-file $(DIST)/RELEASE_NOTES.md; \
+	else \
+		echo "creating release $(RELEASE_TAG)"; \
+		gh release create "$(RELEASE_TAG)" $(RELEASE_ASSETS) \
+			--draft=false \
+			--title "caddyforge $(RELEASE_TAG)" \
+			--notes-file $(DIST)/RELEASE_NOTES.md; \
+	fi
 
 clean:
 	rm -rf bin $(DIST)
