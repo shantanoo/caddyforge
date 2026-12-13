@@ -89,7 +89,7 @@ release: check-tools build-all
 		echo "creating release $(RELEASE_TAG)"; \
 		gh release create "$(RELEASE_TAG)" $(RELEASE_ASSETS) \
 			--draft=false \
-			--title "caddyforge $(RELEASE_TAG)" \
+			--title "$(RELEASE_TAG)" \
 			--notes-file $(DIST)/RELEASE_NOTES.md; \
 	fi
 
