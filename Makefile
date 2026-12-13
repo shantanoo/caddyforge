@@ -35,6 +35,9 @@ cross: check-tools
 	@os=$$(echo "$(PLATFORM)" | cut -d- -f1); arch=$$(echo "$(PLATFORM)" | cut -d- -f2); \
 	goarch=$$arch; \
 	if [ "$$arch" = arm7 ]; then goarch=arm; fi; \
+	if ! go tool dist list | grep -qx "$$os/$$goarch"; then \
+		echo "skipping $(PLATFORM): $$os/$$goarch not in go tool dist list"; exit 0; \
+	fi; \
 	ext=""; if [ "$$os" = windows ]; then ext=.exe; fi; \
 	mkdir -p $(DIST); \
 	echo "building $$os/$$arch -> $(DIST)/caddy-$(PLATFORM)$$ext"; \
@@ -45,19 +48,9 @@ cross: check-tools
 build-%: check-tools
 	$(MAKE) --no-print-directory cross PLATFORM=$*
 
-# Build every platform in the matrix that the installed Go toolchain supports.
-# Platforms missing from `go tool dist list` are skipped, not failed.
-build-all: check-tools
-	@dist_list=$$(go tool dist list); \
-	for p in $(PLATFORMS); do \
-		os=$${p%%-*}; arch=$${p#*-}; goarch=$$arch; \
-		if [ "$$arch" = arm7 ]; then goarch=arm; fi; \
-		if echo "$$dist_list" | grep -qx "$$os/$$goarch"; then \
-			$(MAKE) --no-print-directory cross PLATFORM=$$p || exit 1; \
-		else \
-			echo "skipping $$p: $$os/$$goarch not in go tool dist list"; \
-		fi; \
-	done
+# Build every platform in the matrix. Each platform is its own target, so
+# `make -j<n> build-all` builds them in parallel.
+build-all: check-tools $(addprefix build-,$(PLATFORMS))
 
 clean:
 	rm -rf bin $(DIST)
