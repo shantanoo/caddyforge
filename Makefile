@@ -3,6 +3,15 @@ OUTPUT      ?= bin/caddy
 DIST        ?= dist
 CONFIG      ?= Caddyfile
 
+# Optional: put build temp files on a larger disk, e.g.
+#   make BUILD_TMP=/scratch/tmp -j4 build-all
+# xcaddy and go build honor TMPDIR and GOTMPDIR.
+ifneq ($(BUILD_TMP),)
+export TMPDIR := $(BUILD_TMP)
+export GOTMPDIR := $(BUILD_TMP)
+$(shell mkdir -p $(BUILD_TMP))
+endif
+
 CADDY_VERSION := $(shell jq -r .caddy $(MANIFEST))
 MODULE_FLAGS  := $(shell jq -r '.modules[] | "--with \(.module)@\(.version)"' $(MANIFEST))
 
