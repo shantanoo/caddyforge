@@ -41,8 +41,19 @@ while IFS= read -r mod; do
   fi
 done < <(jq -r '.modules[].module' "$FILE")
 
-jq --argjson updates "$updates_json" '
-  .modules |= map(
+# Latest stable Caddy release tag (skips beta and prerelease tags).
+caddy_latest="$(curl -fsSL https://api.github.com/repos/caddyserver/caddy/tags \
+  | jq -r '.[].name' | sort -Vr | grep -vE 'beta|prerelease' | head -n 1 || true)"
+
+if [[ -n "$caddy_latest" ]]; then
+  echo "caddy -> $caddy_latest" >&2
+else
+  echo "caddy -> failed; keeping existing version" >&2
+fi
+
+jq --argjson updates "$updates_json" --arg caddy "$caddy_latest" '
+  (if $caddy != "" then .caddy = $caddy else . end)
+  | .modules |= map(
     if ($updates[.module] // null) != null then
       .version = $updates[.module]
     else
