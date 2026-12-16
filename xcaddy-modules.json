@@ -1,14 +1,41 @@
 {
   "caddy": "v2.11.9",
   "modules": [
-    { "module": "github.com/caddy-dns/cloudflare", "version": "v0.2.4" },
-    { "module": "github.com/caddy-dns/godaddy", "version": "v1.2.0" },
-    { "module": "github.com/mholt/caddy-ratelimit", "version": "v0.1.0" },
-    { "module": "github.com/mholt/caddy-l4", "version": "v0.1.3" },
-    { "module": "github.com/porech/caddy-maxmind-geolocation", "version": "v1.0.3" },
-    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/http", "version": "v0.15.1" },
-    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/appsec", "version": "v0.15.1" },
-    { "module": "github.com/hslatman/caddy-crowdsec-bouncer/layer4", "version": "v0.15.1" },
-    { "module": "github.com/caddyserver/transform-encoder", "version": "ba4124974830222da7f12a091cf11ddf4d49363f" }
+    {
+      "module": "github.com/caddy-dns/cloudflare",
+      "version": "v0.2.4"
+    },
+    {
+      "module": "github.com/caddy-dns/godaddy",
+      "version": "v1.2.0"
+    },
+    {
+      "module": "github.com/mholt/caddy-ratelimit",
+      "version": "v0.1.0"
+    },
+    {
+      "module": "github.com/mholt/caddy-l4",
+      "version": "v0.1.3"
+    },
+    {
+      "module": "github.com/porech/caddy-maxmind-geolocation",
+      "version": "v1.0.3"
+    },
+    {
+      "module": "github.com/hslatman/caddy-crowdsec-bouncer/http",
+      "version": "v0.15.1"
+    },
+    {
+      "module": "github.com/hslatman/caddy-crowdsec-bouncer/appsec",
+      "version": "v0.15.1"
+    },
+    {
+      "module": "github.com/hslatman/caddy-crowdsec-bouncer/layer4",
+      "version": "v0.15.1"
+    },
+    {
+      "module": "github.com/caddyserver/transform-encoder",
+      "version": "v0.0.0-20261214190648-aa38ba9fac31"
+    }
   ]
 }
