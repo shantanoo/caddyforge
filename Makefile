@@ -24,11 +24,18 @@ MODULE_FLAGS  := $(shell jq -r '.modules[] | "--with \(.module)@\(.version)"' $(
 
 # Cross-compile matrix. arm7 is GOARCH=arm with GOARM=7.
 # darwin has no 32-bit ARM target, so it only gets amd64 and arm64.
-PLATFORMS     := linux-amd64 linux-arm64 linux-arm7 linux-riscv64 \
+# Set PLATFORMS in the environment to build only a subset, e.g.
+#   PLATFORMS="linux-amd64 freebsd-arm64" make -j4 build-all
+ALL_PLATFORMS := linux-amd64 linux-arm64 linux-arm7 linux-riscv64 \
                  windows-amd64 windows-arm64 windows-arm7 \
                  freebsd-amd64 freebsd-arm64 freebsd-arm7 \
                  openbsd-amd64 openbsd-arm64 netbsd-amd64 \
                  darwin-amd64 darwin-arm64
+
+# Use the PLATFORMS env var if it is set and non-empty, else the full matrix.
+ifeq ($(strip $(PLATFORMS)),)
+PLATFORMS     := $(ALL_PLATFORMS)
+endif
 
 .PHONY: check-tools build validate modules clean build-all cross release
 

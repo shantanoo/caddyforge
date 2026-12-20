@@ -37,6 +37,12 @@ make clean
 
 Supported cross-compile platforms are linux, windows, freebsd, openbsd, and netbsd on amd64, arm64, and arm7 (`GOARCH=arm`, `GOARM=7`), darwin on amd64 and arm64, plus linux on riscv64. `build-all` skips any platform that `go tool dist list` doesn't include. With the current toolchain, that means `windows-arm7` is skipped.
 
+To build only some platforms, set `PLATFORMS` in the environment (space-separated). If it is unset or empty, the full matrix is used:
+
+```sh
+PLATFORMS="linux-amd64 freebsd-arm64" make -j2 build-all
+```
+
 Build temp files and caches can go to another disk:
 
 ```sh
