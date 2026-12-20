@@ -35,7 +35,7 @@ make -j4 build-all               # all platforms into dist/
 make clean
 ```
 
-Supported cross-compile platforms are linux, windows, freebsd, openbsd, and netbsd on amd64, arm64, and arm7 (`GOARCH=arm`, `GOARM=7`), and darwin on amd64 and arm64. `build-all` skips any platform that `go tool dist list` doesn't include. With the current toolchain, that means `windows-arm7` is skipped.
+Supported cross-compile platforms are linux, windows, freebsd, openbsd, and netbsd on amd64, arm64, and arm7 (`GOARCH=arm`, `GOARM=7`), darwin on amd64 and arm64, plus linux on riscv64. `build-all` skips any platform that `go tool dist list` doesn't include. With the current toolchain, that means `windows-arm7` is skipped.
 
 Build temp files and caches can go to another disk:
 

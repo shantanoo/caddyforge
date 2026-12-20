@@ -24,7 +24,7 @@ MODULE_FLAGS  := $(shell jq -r '.modules[] | "--with \(.module)@\(.version)"' $(
 
 # Cross-compile matrix. arm7 is GOARCH=arm with GOARM=7.
 # darwin has no 32-bit ARM target, so it only gets amd64 and arm64.
-PLATFORMS     := linux-amd64 linux-arm64 linux-arm7 \
+PLATFORMS     := linux-amd64 linux-arm64 linux-arm7 linux-riscv64 \
                  windows-amd64 windows-arm64 windows-arm7 \
                  freebsd-amd64 freebsd-arm64 freebsd-arm7 \
                  openbsd-amd64 openbsd-arm64 netbsd-amd64 \
