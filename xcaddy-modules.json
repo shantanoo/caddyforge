@@ -36,14 +36,6 @@
     {
       "module": "github.com/caddyserver/transform-encoder",
       "version": "v0.0.0-20261214190648-aa38ba9fac31"
-    },
-    {
-      "module": "github.com/greenpau/caddy-security",
-      "version": "v1.8.1"
-    },
-    {
-      "module": "github.com/greenpau/caddy-security-sqlite",
-      "version": "v1.1.1"
     }
   ]
 }
