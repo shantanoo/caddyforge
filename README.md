@@ -51,6 +51,21 @@ make BUILD_TMP=/path/to/tmp BUILD_CACHE=/path/to/gocache -j4 build-all
 
 `BUILD_TMP` sets `TMPDIR` and `GOTMPDIR`. `BUILD_CACHE` sets `GOCACHE`. Both are optional.
 
+## Install as a service
+
+`install-caddy.sh` follows the [manual installation steps](https://caddyserver.com/docs/running#manual-installation) for Linux with systemd. It installs the binary, creates a `caddy` system user, writes `/etc/caddy/Caddyfile` if it is missing, and enables the service.
+
+```sh
+make cross PLATFORM=linux-amd64        # or make build on the target host
+sudo ./install-caddy.sh                # uses dist/caddy-linux-<arch>, else bin/caddy
+sudo ./install-caddy.sh path/to/caddy  # or pass the binary explicitly
+sudo ./install-caddy.sh https://example.com/caddy-linux-amd64  # or download it
+```
+
+A URL is downloaded with `curl` to a temporary file. The script does not check a checksum or signature, so only use URLs you trust.
+
+An existing `/etc/caddy/Caddyfile` is never overwritten. The script validates the config before it starts or restarts the service.
+
 ## Adding or updating modules
 
 1. Edit `xcaddy-modules.json`. Use tagged versions when they exist. If a module has no tags, pin a full commit hash.
