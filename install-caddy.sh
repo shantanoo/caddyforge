@@ -18,6 +18,7 @@
 #   1. Installs the binary to /usr/bin/caddy.
 #   2. Creates the `caddy` system group and user (no login shell).
 #   3. Creates /etc/caddy/Caddyfile if it does not exist. An existing file is never overwritten.
+#      Also writes /etc/caddy/Caddyfile.sample (a commented CrowdSec/AppSec example), overwritten on each run.
 #   4. Writes /etc/systemd/system/caddy.service (the unit from caddyserver/dist),
 #      enables it, and starts it, or restarts it if it is already running.
 set -euo pipefail
@@ -123,52 +124,58 @@ if [[ ! -e "$CONFIG_FILE" ]]; then
 :80 {
 	respond "Caddy is running"
 }
-
-# Example: CrowdSec, AppSec, and Cloudflare trusted proxies. Uncomment to use.
-#
-# {
-# 	order crowdsec first
-# 	order appsec after crowdsec
-#
-# 	crowdsec {
-# 		api_url http://127.0.0.1:8080
-# 		api_key _change_me_
-# 		ticker_interval 15s
-# 		appsec_url http://127.0.0.1:7422
-# 		appsec_max_body_bytes 51200
-# 		enable_caddy_error
-# 		#disable_streaming
-# 	}
-#
-# 	servers {
-# 		trusted_proxies static private_ranges 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
-# 		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
-# 	}
-# }
-#
-# (protect) {
-# 	route {
-# 		crowdsec
-# 		appsec
-# 		reverse_proxy {args[0]}
-# 	}
-# 	handle_errors {
-# 		@crowdsec_block expression `{http.vars.crowdsec.module} != ""`
-# 		redir @crowdsec_block {args[1]} 302
-# 	}
-# }
-#
-# :80 {
-# 	handle /.well-known/acme-challenge/* {
-# 		reverse_proxy 127.0.0.1:8089
-# 	}
-# }
 EOF
   install -m 0644 -o root -g root "$tmp_cfg" "$CONFIG_FILE"
   rm -f "$tmp_cfg"
 else
   log "Keeping existing config: ${CONFIG_FILE}"
 fi
+
+log "Writing sample config: ${CONFIG_DIR}/Caddyfile.sample"
+tmp_sample="$(mktemp)"
+cat >"$tmp_sample" <<'SAMPLE_EOF'
+# Example: CrowdSec, AppSec, and Cloudflare trusted proxies.
+
+{
+	order crowdsec first
+	order appsec after crowdsec
+
+	crowdsec {
+		api_url http://127.0.0.1:8080
+		api_key _change_me_
+		ticker_interval 15s
+		appsec_url http://127.0.0.1:7422
+		appsec_max_body_bytes 51200
+		enable_caddy_error
+		#disable_streaming
+	}
+
+	servers {
+		trusted_proxies static private_ranges 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers Cf-Connecting-Ip X-Forwarded-For
+	}
+}
+
+(protect) {
+	route {
+		crowdsec
+		appsec
+		reverse_proxy {args[0]}
+	}
+	handle_errors {
+		@crowdsec_block expression `{http.vars.crowdsec.module} != ""`
+		redir @crowdsec_block {args[1]} 302
+	}
+}
+
+:80 {
+	handle /.well-known/acme-challenge/* {
+		reverse_proxy 127.0.0.1:8089
+	}
+}
+SAMPLE_EOF
+install -m 0644 -o root -g root "$tmp_sample" "${CONFIG_DIR}/Caddyfile.sample"
+rm -f "$tmp_sample"
 
 log "Validating config"
 if ! "$BIN_DEST" validate --config "$CONFIG_FILE"; then
